@@ -1,0 +1,20 @@
+{
+  "profiles": {
+    "Api + Front": {
+      "commandName": "Compound",
+      "commandLineArgs": "",
+      "compositeProfile": {
+        "profiles": [
+          {
+            "name": "Api",
+            "project": "BackEnds\\api\\Api.csproj"
+          },
+          {
+            "name": "Front",
+            "project": "Front\\Front.esproj"
+          }
+        ]
+      }
+    }
+  }
+}
