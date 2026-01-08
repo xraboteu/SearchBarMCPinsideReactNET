@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+**/node_modules/
+
+# Build outputs
+dist/
+**/dist/
+**/bin/
+**/obj/
+*.dll
+*.exe
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Backup files (keep structure but ignore actual backups)
+sql/backup/*.bak
+!sql/backup/.gitkeep
+/.vs/CopilotSnapshots/823FB08211839C47A6B52BB55466B8A4
+/.vs/ProjectEvaluation
+/.vs/SearchBarMCP/copilot-chat/737e1b38/sessions
+/.vs/SearchBarMCP/CopilotIndices/18.0.981.45449
+/.vs/SearchBarMCP/DesignTimeBuild
+/.vs/SearchBarMCP
