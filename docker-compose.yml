@@ -1,0 +1,94 @@
+version: '3.8'
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: searchbar-sqlserver
+    environment:
+      - ACCEPT_EULA=Y
+      - SA_PASSWORD=YourStrong@Passw0rd
+      - MSSQL_PID=Developer
+    ports:
+      - "1433:1433"
+    volumes:
+      - ./sql/backup:/backup
+      - ./sql/init:/scripts
+      - sqlserver_data:/var/opt/mssql
+    healthcheck:
+      test: /opt/mssql-tools/bin/sqlcmd -S localhost -U sa -P YourStrong@Passw0rd -Q "SELECT 1" || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  mcp-sqlserver-dotnet:
+    build: ./mcp-sqlserver-dotnet
+    container_name: searchbar-mcp-dotnet
+    environment:
+      - ASPNETCORE_URLS=http://+:4000
+      - SQL_SERVER=sqlserver
+      - SQL_PORT=1433
+      - SQL_DATABASE=AdventureWorks2022
+      - SQL_USER=mcp_ro
+      - SQL_PASSWORD=ReadOnly@Pass123
+    ports:
+      - "4000:4000"
+    depends_on:
+      sqlserver:
+        condition: service_healthy
+    healthcheck:
+      test: curl -f http://localhost:4000/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  ollama:
+    image: ollama/ollama:latest
+    container_name: searchbar-ollama
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    healthcheck:
+      test: curl -f http://localhost:11434/api/tags || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: ./api
+    container_name: searchbar-api
+    environment:
+      - ASPNETCORE_URLS=http://+:8080
+      - OLLAMA_URL=http://ollama:11434
+      - MCP_URL=http://mcp-sqlserver-dotnet:4000
+      - OLLAMA_MODEL=qwen2.5:7b-instruct
+    ports:
+      - "8080:8080"
+    depends_on:
+      ollama:
+        condition: service_healthy
+      mcp-sqlserver-dotnet:
+        condition: service_healthy
+    healthcheck:
+      test: curl -f http://localhost:8080/health || exit 1
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  web:
+    build: ./web
+    container_name: searchbar-web
+    ports:
+      - "5173:5173"
+    environment:
+      - VITE_API_URL=http://localhost:8080
+    depends_on:
+      - api
+    volumes:
+      - ./web:/app
+      - /app/node_modules
+
+volumes:
+  sqlserver_data:
+  ollama_data:
